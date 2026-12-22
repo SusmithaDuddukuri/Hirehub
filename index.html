@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HireHub Pro – Job Portal</title>
+  <script>
+    try {
+      if (localStorage.getItem('hirehub_theme') === 'dark') document.documentElement.className = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body style="background:var(--bg);margin:0">
+
+<!-- ========== AUTH (Login + Register) ========== -->
+<div id="app-auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <h1>HireHub Pro</h1>
+    <p class="sub">Job Portal & Recruitment Platform</p>
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="on">Login</button>
+      <button type="button" id="tabReg">Register</button>
+    </div>
+
+    <form id="formLogin">
+      <div class="form-g"><label>Username</label><input class="form-c" id="loginUser" value="" placeholder="Enter username" required autocomplete="username"/></div>
+      <div class="form-g"><label>Password</label><input class="form-c" type="password" id="loginPass" value="" placeholder="Enter password" required autocomplete="current-password"/></div>
+      <button class="btn btn-p btn-block" type="submit">Sign In</button>
+      <p class="auth-foot">New here? Switch to the Register tab to create an account.</p>
+    </form>
+
+    <form id="formReg" class="hidden">
+      <div class="form-g"><label>Full Name *</label><input class="form-c" id="regName" required/></div>
+      <div class="form-g"><label>Email *</label><input class="form-c" type="email" id="regEmail" required/></div>
+      <div class="row">
+        <div class="form-g"><label>Username *</label><input class="form-c" id="regUser" required/></div>
+        <div class="form-g"><label>Phone</label><input class="form-c" id="regPhone"/></div>
+      </div>
+      <div class="form-g"><label>Password * (min 6)</label><input class="form-c" type="password" id="regPass" required minlength="6"/></div>
+      <div class="form-g"><label>I am a *</label>
+        <select class="form-c" id="regRole">
+          <option value="seeker">Job Seeker</option>
+          <option value="recruiter">Recruiter / Employer</option>
+        </select>
+      </div>
+      <button class="btn btn-p btn-block" type="submit">Create Account</button>
+      <p class="auth-foot">Already have an account? Use the Login tab</p>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app-main" class="hidden">
+  <div class="layout">
+    <aside class="side" id="side">
+      <div class="brand">HireHub Pro<small>Recruitment Platform</small></div>
+      <div class="role-tag" id="roleTag">Account</div>
+
+      <div class="sec" data-role="recruiter">Recruiter</div>
+      <a data-view="dashboard" data-role="recruiter">Dashboard</a>
+      <a data-view="jobs" data-role="recruiter">Manage Jobs</a>
+      <a data-view="applications" data-role="recruiter">Applications</a>
+      <a data-view="candidates" data-role="recruiter">Candidates</a>
+      <a data-view="companies" data-role="recruiter">Companies</a>
+      <a data-view="reports" data-role="recruiter">Reports</a>
+
+      <div class="sec" data-role="seeker">Job Seeker</div>
+      <a data-view="browse" data-role="seeker">Browse Jobs</a>
+      <a data-view="myapps" data-role="seeker">My Applications</a>
+
+      <div class="sec" data-role="both">Account</div>
+      <a data-view="profile" data-role="both">Profile</a>
+      <a data-view="settings" data-role="both">Settings</a>
+    </aside>
+
+    <div class="main">
+      <div class="bar">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn menu" id="btnMenu">Menu</button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn" id="btnTheme">Theme</button>
+          <span id="uname" style="font-size:13px">User</span>
+          <button type="button" class="btn" id="btnLogout">Logout</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Recruiter dashboard -->
+        <div class="view" id="view-dashboard">
+          <div class="grid" id="stats"></div>
+          <div class="grid2" style="margin-top:12px">
+            <div class="card"><div class="card-h"><h3>Recent Applications</h3></div>
+              <div class="card-b" style="padding:0"><table><thead><tr><th>Candidate</th><th>Job</th><th>Status</th></tr></thead><tbody id="ra"></tbody></table></div></div>
+            <div class="card"><div class="card-h"><h3>Open Jobs</h3></div><div class="card-b" id="oj"></div></div>
+          </div>
+          <div class="card" style="margin-top:12px"><div class="card-h"><h3>Applications by Status</h3></div>
+            <div class="card-b"><div class="bar-chart" id="chart"></div></div></div>
+        </div>
+
+        <!-- Seeker: browse -->
+        <div class="view" id="view-browse">
+          <div class="ph"><p>Find and apply to open positions</p></div>
+          <div class="card"><div class="card-h">
+            <input class="form-c" id="browseQ" placeholder="Search title, company, skills..." style="max-width:280px"/>
+            <select class="form-c" id="browseType" style="width:auto">
+              <option value="">All types</option>
+              <option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option>
+            </select>
+          </div></div>
+          <div id="browseList"></div>
+        </div>
+
+        <!-- Seeker: my applications -->
+        <div class="view" id="view-myapps">
+          <div class="ph"><p>Track jobs you have applied to</p></div>
+          <div class="card"><div class="card-b" style="padding:0;overflow-x:auto">
+            <table><thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Status</th></tr></thead><tbody id="myAppsTb"></tbody></table>
+          </div></div>
+        </div>
+
+        <!-- Recruiter: jobs -->
+        <div class="view" id="view-jobs">
+          <div class="ph" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div><p>Post and edit job listings</p></div>
+            <button type="button" class="btn btn-p" id="btnAddJob">+ Post Job</button>
+          </div>
+          <div class="card"><div class="card-h">
+            <input class="form-c" id="jobQ" placeholder="Search..." style="max-width:220px"/>
+            <select class="form-c" id="jobF" style="width:auto"><option value="">All</option><option>Open</option><option>Closed</option></select>
+          </div>
+          <div class="card-b" style="padding:0;overflow-x:auto"><table><thead><tr>
+            <th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Apps</th><th>Status</th><th></th>
+          </tr></thead><tbody id="jobTb"></tbody></table></div></div>
+        </div>
+
+        <!-- Recruiter: applications -->
+        <div class="view" id="view-applications">
+          <div class="ph"><p>Review and update the hiring pipeline</p></div>
+          <div class="card"><div class="card-h">
+            <input class="form-c" id="appQ" placeholder="Search..." style="max-width:220px"/>
+            <select class="form-c" id="appF" style="width:auto">
+              <option value="">All</option><option>Applied</option><option>Under Review</option><option>Shortlisted</option>
+              <option>Interview</option><option>Offer</option><option>Rejected</option>
+            </select>
+          </div>
+          <div class="card-b" style="padding:0;overflow-x:auto"><table><thead><tr>
+            <th>Candidate</th><th>Job</th><th>Applied</th><th>Status</th><th></th>
+          </tr></thead><tbody id="appTb"></tbody></table></div></div>
+        </div>
+
+        <!-- Candidates -->
+        <div class="view" id="view-candidates">
+          <div class="ph" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div><p>Talent directory</p></div>
+            <button type="button" class="btn btn-p" id="btnAddCan">+ Add</button>
+          </div>
+          <div class="card"><div class="card-h"><input class="form-c" id="canQ" placeholder="Search..." style="max-width:220px"/></div>
+          <div class="card-b" style="padding:0;overflow-x:auto"><table><thead><tr>
+            <th>Name</th><th>Role</th><th>Exp</th><th>Location</th><th>Status</th><th></th>
+          </tr></thead><tbody id="canTb"></tbody></table></div></div>
+        </div>
+
+        <!-- Companies -->
+        <div class="view" id="view-companies">
+          <div class="ph"><p>Employers on the platform</p></div>
+          <div class="grid2" id="compG"></div>
+        </div>
+
+        <!-- Reports -->
+        <div class="view" id="view-reports">
+          <div class="ph"><p>Hiring analytics overview</p></div>
+          <div class="card"><div class="card-h"><h3>Application Status</h3></div><div class="card-b"><div class="bar-chart" id="c1"></div></div></div>
+          <div class="card"><div class="card-h"><h3>Job Types</h3></div><div class="card-b"><div class="bar-chart" id="c2"></div></div></div>
+          <div class="grid" id="metrics" style="margin-top:12px"></div>
+        </div>
+
+        <!-- Profile -->
+        <div class="view" id="view-profile">
+          <div class="ph"><p>Update your account details</p></div>
+          <div class="card"><div class="card-b">
+            <form id="profileForm">
+              <div class="form-g"><label>Username</label><input class="form-c" id="pfUser" disabled/></div>
+              <div class="form-g"><label>Role</label><input class="form-c" id="pfRole" disabled/></div>
+              <div class="form-g"><label>Full Name</label><input class="form-c" id="pfName" required/></div>
+              <div class="form-g"><label>Email</label><input class="form-c" type="email" id="pfEmail" required/></div>
+              <div class="form-g"><label>Phone</label><input class="form-c" id="pfPhone"/></div>
+              <div class="form-g"><label>New Password (leave blank to keep)</label><input class="form-c" type="password" id="pfPass" minlength="6"/></div>
+              <button class="btn btn-p" type="submit">Save Profile</button>
+            </form>
+          </div></div>
+        </div>
+
+        <!-- Settings -->
+        <div class="view" id="view-settings">
+          <div class="ph"><p>Preferences and data</p></div>
+          <div class="card"><div class="card-h"><h3>Appearance</h3></div>
+            <div class="card-b" style="display:flex;justify-content:space-between;align-items:center">
+              <span>Dark / light mode</span>
+              <button type="button" class="btn" onclick="HireUI.theme()">Toggle Theme</button>
+            </div></div>
+          <div class="card"><div class="card-h"><h3>Data</h3></div>
+            <div class="card-b">
+              <p style="font-size:13px;color:var(--mu);margin-bottom:10px">Reset clears jobs, applications, candidates, companies, and registered users.</p>
+              <button type="button" class="btn" id="btnReset">Reset All Data</button>
+            </div></div>
+          <div class="card"><div class="card-h"><h3>About</h3></div>
+            <div class="card-b" style="font-size:13px;color:var(--mu)">
+              <p><b style="color:var(--tx)">HireHub Pro</b> – multi-file SPA job portal</p>
+              <p>Register as Job Seeker or Recruiter · no page-reload navigation</p>
+            </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="jobModal"><div class="box">
+  <div class="hd"><b id="jobMt">Post Job</b><button type="button" class="btn" id="jobMx">X</button></div>
+  <form id="jobForm"><div class="bd">
+    <input type="hidden" id="jid"/>
+    <div class="form-g"><label>Title</label><input class="form-c" id="jt" required/></div>
+    <div class="row">
+      <div class="form-g"><label>Company</label><input class="form-c" id="jc" required/></div>
+      <div class="form-g"><label>Location</label><input class="form-c" id="jl"/></div>
+    </div>
+    <div class="row">
+      <div class="form-g"><label>Type</label><select class="form-c" id="jty"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+      <div class="form-g"><label>Status</label><select class="form-c" id="js"><option>Open</option><option>Closed</option></select></div>
+    </div>
+    <div class="row">
+      <div class="form-g"><label>Experience</label><input class="form-c" id="je"/></div>
+      <div class="form-g"><label>Salary</label><input class="form-c" id="jsa"/></div>
+    </div>
+    <div class="form-g"><label>Skills</label><input class="form-c" id="jsk"/></div>
+    <div class="form-g"><label>Description</label><textarea class="form-c" id="jd"></textarea></div>
+  </div><div class="ft"><button type="button" class="btn" id="jobCancel">Cancel</button><button class="btn btn-p" type="submit">Save</button></div></form>
+</div></div>
+
+<div class="modal" id="appModal"><div class="box">
+  <div class="hd"><b>Update Status</b><button type="button" class="btn" id="appMx">X</button></div>
+  <form id="appForm"><div class="bd">
+    <input type="hidden" id="aid"/><p id="ainfo" style="margin-bottom:10px;font-size:13px"></p>
+    <div class="form-g"><label>Status</label>
+      <select class="form-c" id="as">
+        <option>Applied</option><option>Under Review</option><option>Shortlisted</option>
+        <option>Interview</option><option>Offer</option><option>Rejected</option>
+      </select>
+    </div>
+  </div><div class="ft"><button type="button" class="btn" id="appCancel">Cancel</button><button class="btn btn-p" type="submit">Save</button></div></form>
+</div></div>
+
+<div class="modal" id="canModal"><div class="box">
+  <div class="hd"><b id="canMt">Add Candidate</b><button type="button" class="btn" id="canMx">X</button></div>
+  <form id="canForm"><div class="bd">
+    <input type="hidden" id="cid"/>
+    <div class="form-g"><label>Name</label><input class="form-c" id="cn" required/></div>
+    <div class="row">
+      <div class="form-g"><label>Email</label><input class="form-c" id="ce"/></div>
+      <div class="form-g"><label>Phone</label><input class="form-c" id="cp"/></div>
+    </div>
+    <div class="row">
+      <div class="form-g"><label>Role</label><input class="form-c" id="cr"/></div>
+      <div class="form-g"><label>Experience</label><input class="form-c" id="cx"/></div>
+    </div>
+    <div class="row">
+      <div class="form-g"><label>Location</label><input class="form-c" id="cl"/></div>
+      <div class="form-g"><label>Status</label><select class="form-c" id="cs"><option>Active</option><option>Passive</option></select></div>
+    </div>
+    <div class="form-g"><label>Skills</label><input class="form-c" id="ck"/></div>
+  </div><div class="ft"><button type="button" class="btn" id="canCancel">Cancel</button><button class="btn btn-p" type="submit">Save</button></div></form>
+</div></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
